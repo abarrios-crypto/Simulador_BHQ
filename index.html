@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador: Biometría Hemática y Casos Clínicos Integrales</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos específicos (para la estética "consola/biomédica") */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .container-main {
+            min-height: 100vh;
+            background-color: #030712; /* Fondo oscuro casi negro */
+            color: #d1d5db; /* Texto gris claro */
+        }
+        .text-neon-green {
+            color: #10b981; /* Verde esmeralda para destacar */
+        }
+        .border-neon-green {
+            border-color: #10b981;
+        }
+        .shadow-neon-green {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+        .rojo { background-color: #7f1d1d; color: #fecaca; font-weight: bold; }
+        .amarillo { background-color: #451a03; color: #fcd34d; }
+        .verde { background-color: #064e3b; color: #6ee7b7; }
+        .tab-active {
+            border-bottom: 4px solid #10b981;
+            color: #10b981;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="container-main">
+
+<div class="max-w-7xl mx-auto p-4 md:p-8">
+    <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-2 border-b border-gray-700 pb-3">
+        🔬 Simulador Integral de Patología Clínica
+    </h1>
+    <p class="text-neon-green mb-6">Profesora: Patología Clínica II | Misión: Decodificación Diagnóstica</p>
+
+    <!-- ZONA DE NAVEGACIÓN (TABS) -->
+    <div class="flex space-x-4 border-b border-gray-700 mb-6">
+        <button id="tabBH" onclick="showSection('bh')" class="py-3 px-6 text-lg transition duration-200 focus:outline-none tab-active">
+            1. Biometría Hemática (BH)
+        </button>
+        <button id="tabCasos" onclick="showSection('casos')" class="py-3 px-6 text-lg text-gray-400 hover:text-white transition duration-200 focus:outline-none">
+            2. Casos Clínicos ATHENA-DX
+        </button>
+    </div>
+
+    <!-- ZONA 1: SIMULADOR DE BIOMETRÍA HEMÁTICA (BH) -->
+    <div id="bhSection" class="p-4 bg-gray-800 rounded-xl shadow-lg shadow-neon-green">
+        <h2 class="text-3xl font-bold text-white mb-4 border-b border-gray-600 pb-2">
+            🩸 Ejercicio: Clasificación Hematológica
+        </h2>
+        <p class="mb-6 text-gray-300">
+            Analiza los parámetros de la BH de un paciente simulado y responde la pregunta clave de interpretación.
+        </p>
+
+        <div id="bhContainer" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- Panel de Resultados de BH -->
+            <div class="col-span-1 md:col-span-2 p-4 bg-gray-700 rounded-lg">
+                <h3 class="text-xl font-semibold text-neon-green mb-3">Resultados de Biometría Hemática (BH)</h3>
+                <table class="w-full text-left">
+                    <thead class="text-gray-200 bg-gray-600">
+                        <tr>
+                            <th class="p-2 rounded-tl-lg">Parámetro</th>
+                            <th class="p-2">Resultado</th>
+                            <th class="p-2">Rango Normal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bhResultsBody" class="text-gray-300">
+                        <!-- Resultados se cargarán aquí por JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Panel de Pregunta y Respuesta -->
+            <div class="col-span-1 p-4 bg-gray-700 rounded-lg flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xl font-semibold text-neon-green mb-3">Diagnóstico y Pregunta</h3>
+                    <p id="bhQuestionText" class="text-lg text-white mb-4">Pregunta...</p>
+                    <div id="bhAnswerOptions" class="space-y-3">
+                        <!-- Opciones se cargarán aquí por JS -->
+                    </div>
+                </div>
+                <button onclick="checkBHAnswer()" class="mt-6 w-full bg-neon-green text-gray-900 font-bold py-3 rounded-lg hover:bg-teal-400 transition duration-300">
+                    Verificar Respuesta
+                </button>
+            </div>
+        </div>
+
+        <!-- Feedback y Botón de Siguiente Pregunta -->
+        <div id="bhFeedback" class="mt-6 p-4 rounded-lg hidden">
+            <p id="bhFeedbackText" class="font-semibold"></p>
+            <button onclick="loadNewBHCase()" class="mt-4 bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-300">
+                Siguiente Caso de BH
+            </button>
+        </div>
+        
+    </div>
+
+    <!-- ZONA 2: SIMULADOR DE CASOS CLÍNICOS ATHENA-DX (PROYECTO ATHENA-DX) -->
+    <div id="casosSection" class="p-4 hidden bg-gray-800 rounded-xl shadow-lg shadow-neon-green">
+        <h1 class="text-4xl md:text-5xl font-extrabold text-white mb-4">
+            🛰️ PROYECTO ATHENA-DX: DECÓDIGO BIOQUÍMICO
+        </h1>
+        <p class="text-neon-green mb-6">Misión: Decodificación de la Señal Anómala (U4-U7)</p>
+        
+        <hr class="border-gray-700 mb-6">
+        
+        <h2 class="text-2xl font-bold text-white mb-4">ACCESO A LA MISIÓN</h2>
+        <p class="text-gray-300 mb-3">Seleccione la señal asignada a su equipo para cargar los datos de la misión (CASO-X):</p>
+        <select id="equipoSelect" onchange="cargarMision()" class="w-full p-3 bg-gray-700 text-white border border-neon-green rounded-lg focus:ring-neon-green focus:border-neon-green">
+            <option value="">-- Seleccionar Misión --</option>
+            <option value="1">CASO-1: El Descontrol Crónico</option>
+            <option value="2">CASO-2: El Colapso Agudo</option>
+            <option value="3">CASO-3: El Enfoque Hepático</option>
+            <option value="4">CASO-4: El Enfoque Renal</option>
+            <option value="5">CASO-5: El Síndrome Metabólico Desencadenado</option>
+        </select>
+
+        <div id="misionContainer" class="hidden mt-6 p-4 border border-gray-700 rounded-lg">
+            
+            <hr class="border-gray-700 my-6">
+
+            <h2 class="text-2xl font-bold text-white mb-4">1. PROTOCOLO DE CLASIFICACIÓN: EL SEMÁFORO PATOLÓGICO 🚦</h2>
+            <p class="text-gray-300 mb-4">Utilice esta guía integral para conectar el valor numérico con la patogénesis y el riesgo clínico. **(U4, U5, U6, U7)**</p>
+            
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead>
+                        <tr class="bg-gray-600 text-white">
+                            <th class="p-3 rounded-tl-lg">Parámetro (Unidad)</th>
+                            <th class="p-3 verde">🟢 Zona Verde (Función Normal)</th>
+                            <th class="p-3 amarillo">🟡 Zona Amarilla (Alerta Biomédica)</th>
+                            <th class="p-3 rojo">🔴 Zona Roja (Fallo Crítico)</th>
+                            <th class="p-3 rounded-tr-lg">Implicación Fisiopatológica (Fallo Primario)</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-gray-300" id="semaforoCompletoBody">
+                        <!-- Valores del semáforo patológico -->
+                        <tr><td>**Glucosa** (mg/dL)</td><td class="verde">70 - 100</td><td class="amarillo">101 - 125 (Pre-Diabetes)</td><td class="rojo">>250</td><td>Falla metabólica severa. Riesgo de cetoacidosis o coma hiperosmolar.</td></tr>
+                        <tr><td>**Creatinina** (mg/dL)</td><td class="verde">0.6 - 1.3</td><td class="amarillo">1.3 - 2.0 (↓ TFG)</td><td class="rojo">>4.0</td><td>Insuficiencia Renal Crónica/Aguda avanzada. Pérdida crítica de la TFG.</td></tr>
+                        <tr><td>**ALT/TGP** (U/L)</td><td class="verde">10 - 40</td><td class="amarillo">41 - 100</td><td class="rojo">>500</td><td>Lesión hepatocelular aguda severa (Hepatitis). Destrucción masiva de células hepáticas.</td></tr>
+                        <tr><td>**Bilirrubina Total** (mg/dL)</td><td class="verde">0.3 - 1.2</td><td class="amarillo">1.2 - 3.0</td><td class="rojo">>5.0</td><td>Fallo de conjugación o excreción hepática severo (Colestasis). Ictericia crítica.</td></tr>
+                        <tr><td>**INR**</td><td class="verde">0.8 - 1.2</td><td class="amarillo">1.2 - 1.5</td><td class="rojo">>2.5</td><td>Falla de la **función sintética hepática**. Alto riesgo de hemorragia por falta de factores de coagulación.</td></tr>
+                        <tr><td>**Potasio** (mEq/L)</td><td class="verde">3.5 - 5.1</td><td class="amarillo">5.1 - 6.0</td><td class="rojo">>6.0</td><td>Hiperpotasemia severa. El riñón no puede excretar el exceso. **Riesgo inminente de arritmia cardíaca.**</td></tr>
+                        <tr><td>**Fósforo** (mg/dL)</td><td class="verde">2.5 - 4.5</td><td class="amarillo">4.5 - 6.0</td><td class="rojo">>8.0</td><td>Hiperfosfatemia. Desequilibrio mineral y óseo asociado a la falla renal y falta de Vitamina D activa.</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <hr class="border-gray-700 my-6">
+
+            <h2 class="text-2xl font-bold text-white mb-4">2. DECÓDIGO DE LA SEÑAL (DATOS BRUTOS)</h2>
+            <h3 id="casoTitulo" class="text-xl text-neon-green mb-3">Señal Recibida: CASO-X</h3>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm" id="resultadosTable">
+                    <thead>
+                        <tr class="bg-gray-600 text-white">
+                            <th class="p-3">Analito (Unidades)</th>
+                            <th class="p-3">Resultado del Paciente</th>
+                            <th class="p-3">Rango de Referencia</th>
+                            <th class="p-3">Área de Impacto Primario</th>
+                            <th class="p-3">Nivel de Alerta</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultadosBody" class="text-gray-300">
+                        <!-- Resultados se cargarán aquí por JS -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div id="pistasContainer" class="mt-6 p-4 bg-gray-900 border-l-4 border-neon-green rounded-r-lg">
+                <h3 class="text-xl font-semibold text-neon-green mb-2">🔑 PISTA DE NAVEGACIÓN - ENFOQUE DEL CASO:</h3>
+                <p id="pistaTexto" class="text-gray-300"></p>
+            </div>
+
+            <h2 class="text-2xl font-bold text-white mt-8 mb-4">3. ANÁLISIS DE CAUSALIDAD CRUZADA: EFECTO DOMINÓ</h2>
+            <p class="text-gray-300 mb-4">Conecte las esferas Metabólica, Renal y Hepática.</p>
+
+            <div class="space-y-6">
+                <!-- Pregunta A -->
+                <div>
+                    <h3 class="text-xl text-white font-semibold mb-2">A. Causalidad Primaria</h3>
+                    <p id="preguntaA" class="text-gray-300 mb-2"></p>
+                    <textarea id="respuestaA" rows="4" class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-neon-green focus:border-neon-green" placeholder="Describa la patogénesis o causalidad fisiopatológica aquí..."></textarea>
+                </div>
+
+                <!-- Pregunta B -->
+                <div>
+                    <h3 class="text-xl text-white font-semibold mb-2">B. Integración Ácido-Base/Metabolismo</h3>
+                    <p id="preguntaB" class="text-gray-300 mb-2"></p>
+                    <textarea id="respuestaB" rows="4" class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-neon-green focus:border-neon-green" placeholder="Explique la conexión renal/metabólica con el desequilibrio ácido-base..."></textarea>
+                </div>
+
+                <!-- Pregunta C -->
+                <div>
+                    <h3 class="text-xl text-white font-semibold mb-2">C. Indicio Etiológico (Estilo de Vida/Agresión)</h3>
+                    <p id="preguntaC" class="text-gray-300 mb-2"></p>
+                    <textarea id="respuestaC" rows="4" class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-neon-green focus:border-neon-green" placeholder="Analice el factor etiológico probable y su impacto en la prevención..."></textarea>
+                </div>
+            </div>
+
+            <hr class="border-gray-700 my-6">
+
+            <h2 class="text-2xl font-bold text-white mb-4">4. PROTOCOLO BIOMÉDICO Y REFLEXIÓN FINAL</h2>
+
+            <div class="space-y-6">
+                <!-- Pregunta D -->
+                <div>
+                    <h3 class="text-xl text-white font-semibold mb-2">A. Aplicación Profesional y Prevención de Errores (U2 y U3)</h3>
+                    <p id="preguntaD" class="text-gray-300 mb-2"></p>
+                    <textarea id="respuestaD" rows="4" class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-neon-green focus:border-neon-green" placeholder="Protocolo de acción para el Biomédico (errores preanalíticos, uso de hemoderivados, etc.)..."></textarea>
+                </div>
+
+                <!-- Diagnóstico Final -->
+                <div>
+                    <h3 class="text-xl text-white font-semibold mb-2">B. El Mensaje Completamente Descifrado (Opciones Guiadas)</h3>
+                    <p class="text-gray-300 mb-2">Seleccione el **Diagnóstico Funcional de Laboratorio** que mejor describe el fallo primario:</p>
+                    <select id="diagnosticoFinal" class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-neon-green focus:border-neon-green">
+                        <option value="">-- Seleccione una Opción --</option>
+                        <option value="Fallo Renal Dominante: Insuficiencia Renal Crónica Terminal">Fallo Renal Dominante: Insuficiencia Renal Crónica Terminal</option>
+                        <option value="Fallo Renal Dominante: Injuria Renal Aguda (IRA)">Fallo Renal Dominante: Injuria Renal Aguda (IRA)</option>
+                        <option value="Fallo Hepático Dominante: Falla Sintética y Hemorrágica">Fallo Hepático Dominante: Falla Sintética y Hemorrágica</option>
+                        <option value="Fallo Hepático Dominante: Lesión Celular por Esteatosis/NASH">Fallo Hepático Dominante: Lesión Celular por Esteatosis/NASH</option>
+                        <option value="Fallo Metabólico Dominante: Acidosis Láctica/Shock">Fallo Metabólico Dominante: Acidosis Láctica/Shock</option>
+                        <option value="Fallo Metabólico Dominante: Descontrol Diabético Crónico">Fallo Metabólico Dominante: Descontrol Diabético Crónico</option>
+                    </select>
+                </div>
+
+                <!-- Marcador Crítico -->
+                <div>
+                    <p class="text-gray-300 mt-4 mb-2">Seleccione el **Marcador Crítico** que requiere atención inmediata o seguimiento urgente:</p>
+                    <select id="marcadorFinal" class="w-full p-3 bg-gray-700 text-white border border-gray-600 rounded-lg focus:ring-neon-green focus:border-neon-green">
+                        <option value="">-- Seleccione un Marcador --</option>
+                        <option value="Potasio (Riesgo de Arritmia Cardíaca)">Potasio (Riesgo de Arritmia Cardíaca)</option>
+                        <option value="INR / Tiempo de Protrombina (Riesgo de Sangrado)">INR / Tiempo de Protrombina (Riesgo de Sangrado)</option>
+                        <option value="Lactato / pH (Riesgo de Acidosis/Shock)">Lactato / pH (Riesgo de Acidosis/Shock)</option>
+                        <option value="Glucosa (Riesgo de Coma Hiperosmolar)">Glucosa (Riesgo de Coma Hiperosmolar)</option>
+                        <option value="Creatinina (Necesidad de Diálisis)">Creatinina (Necesidad de Diálisis)</option>
+                    </select>
+                </div>
+            </div>
+            
+            <button onclick="enviarMision()" class="mt-8 w-full bg-red-600 text-white font-bold py-3 rounded-lg hover:bg-red-700 transition duration-300 shadow-xl">
+                FINALIZAR MISIÓN Y TRANSMITIR DATOS
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ------------------------------------------------------------------
+    // LÓGICA DE NAVEGACIÓN ENTRE SECCIONES (TABS)
+    // ------------------------------------------------------------------
+    function showSection(sectionId) {
+        document.getElementById('bhSection').classList.add('hidden');
+        document.getElementById('casosSection').classList.add('hidden');
+        document.getElementById('tabBH').classList.remove('tab-active', 'text-white', 'text-neon-green');
+        document.getElementById('tabCasos').classList.remove('tab-active', 'text-white', 'text-neon-green');
+        document.getElementById('tabBH').classList.add('text-gray-400', 'hover:text-white');
+        document.getElementById('tabCasos').classList.add('text-gray-400', 'hover:text-white');
+
+        if (sectionId === 'bh') {
+            document.getElementById('bhSection').classList.remove('hidden');
+            document.getElementById('tabBH').classList.add('tab-active');
+        } else {
+            document.getElementById('casosSection').classList.remove('hidden');
+            document.getElementById('tabCasos').classList.add('tab-active');
+        }
+    }
+
+    // Inicializar mostrando la sección de BH
+    document.addEventListener('DOMContentLoaded', () => {
+        showSection('bh');
+        loadNewBHCase();
+    });
+
+    // ------------------------------------------------------------------
+    // LÓGICA DEL SIMULADOR DE BIOMETRÍA HEMÁTICA (BH)
+    // ------------------------------------------------------------------
+
+    const bhScenarios = [
+        {
+            id: 'BH-1',
+            hgb: 10.5, vcm: 70, hcm: 22, rdw: 'Normal (13%)', retic: '0.5%',
+            focus: 'Microcítica e Hipocrómica (Baja Hgb, VCM y HCM).',
+            question: 'Con base en estos resultados, ¿cuál es el diagnóstico funcional de anemia más probable y qué deficiencia se asocia típicamente a este patrón (VCM y HCM bajos)?',
+            options: [
+                { text: 'Anemia Macrocítica por deficiencia de Vitamina B12.', isCorrect: false, rationale: 'El VCM es bajo (70 fL), lo que descarta anemia macrocítica. Esta es microcítica.' },
+                { text: 'Anemia Microcítica Hipocrómica por deficiencia de Hierro (ferropénica).', isCorrect: true, rationale: 'Los valores de VCM, HCM y la hemoglobina baja son el patrón clásico de la anemia ferropénica o por enfermedad crónica en fase avanzada.' },
+                { text: 'Anemia Normocítica Regenerativa por hemólisis aguda.', isCorrect: false, rationale: 'El VCM es bajo y la cifra de reticulocitos es baja, lo que indica que la médula ósea no está respondiendo (no regenerativa).' },
+                { text: 'Trombocitosis reactiva por inflamación sistémica.', isCorrect: false, rationale: 'Los parámetros claves indican anemia (problema de glóbulos rojos), no un problema primario de plaquetas.' }
+            ]
+        },
+        {
+            id: 'BH-2',
+            hgb: 11.2, vcm: 110, hcm: 35, rdw: 'Alto (18%)', retic: '0.8%',
+            focus: 'Macrocítica (VCM Alto) con anisocitosis (RDW Alto).',
+            question: 'El paciente presenta anemia con VCM alto y RDW elevado. ¿Cuál es el mecanismo fisiopatológico primario y qué prueba complementaria es esencial solicitar (además de niveles de Vitaminas)?',
+            options: [
+                { text: 'Hipoperfusión por shock, solicitando Lactato y Gases Arteriales.', isCorrect: false, rationale: 'El patrón VCM alto y RDW alto no es típico de un estado de shock; apunta a un fallo en la maduración celular.' },
+                { text: 'Fallo en la maduración de precursores (eritropoyesis megaloblástica).', isCorrect: true, rationale: 'La anemia macrocítica con RDW alto suele indicar la eritropoyesis megaloblástica, causada por deficiencia de B12 o folato, donde los eritrocitos grandes (macrocitos) varían mucho de tamaño.' },
+                { text: 'Anemia por enfermedad crónica avanzada, solicitando Ferritina.', isCorrect: false, rationale: 'La anemia de enfermedad crónica es usualmente normocítica o microcítica, no macrocítica.' },
+                { text: 'Hemólisis autoinmune, solicitando Prueba de Coombs.', isCorrect: false, rationale: 'Aunque el RDW puede elevarse en hemólisis, el VCM alto es el indicador más fuerte de un problema megaloblástico en este contexto.' }
+            ]
+        },
+        {
+            id: 'BH-3',
+            hgb: 10.0, vcm: 90, hcm: 30, rdw: 'Normal (13.5%)', retic: '5.0%',
+            focus: 'Normocítica (VCM Normal) y Regenerativa (Retic Alto).',
+            question: 'Un recuento de reticulocitos del $5.0\\%$ con VCM y HCM normales indica que la médula ósea está hiperactiva. ¿Qué evento clínico es la causa más probable de esta anemia normocítica y regenerativa?',
+            options: [
+                { text: 'Falla medular o anemia aplásica (No regenerativa).', isCorrect: false, rationale: 'El recuento de reticulocitos es alto ($5.0\\%$), lo cual descarta una falla medular no regenerativa.' },
+                { text: 'Anemia por deficiencia de hierro con RDW normal.', isCorrect: false, rationale: 'La deficiencia de hierro se presenta típicamente como anemia microcítica (VCM bajo).' },
+                { text: 'Pérdida aguda de sangre (hemorragia) o destrucción acelerada (hemólisis).', isCorrect: true, rationale: 'Una médula que trabaja intensamente ($>2\\%$ de reticulocitos) está intentando compensar una pérdida o destrucción rápida de glóbulos rojos.' },
+                { text: 'Talasemia con VCM extremadamente bajo.', isCorrect: false, rationale: 'La Talasemia se caracteriza por VCM muy bajo (microcitosis), no por VCM normal.' }
+            ]
+        },
+        {
+            id: 'BH-4',
+            hgb: 9.8, vcm: 92, hcm: 31, rdw: 'Normal (13.8%)', retic: '1.2%',
+            focus: 'Normocítica y Normocrómica (VCM/HCM Normal) No Regenerativa (Retic Normal).',
+            question: 'El paciente presenta anemia (Hgb $9.8\\text{ g/dL}$), VCM normal y Reticulocitos normales. ¿Qué tipo de anemia funcional es la más probable y cómo se ve afectado el Hierro?',
+            options: [
+                { text: 'Anemia por deficiencia de hierro latente, con ferritina baja.', isCorrect: false, rationale: 'Esta anemia es normocítica; la ferropénica es microcítica. Además, la ferritina en anemia crónica suele estar normal o alta.' },
+                { text: 'Anemia por Enfermedad Crónica/Inflamación.', isCorrect: true, rationale: 'Es el patrón más común de la anemia de enfermedad crónica: normocítica, normocrómica y no regenerativa por el bloqueo en la utilización del hierro debido a la hepcidina.' },
+                { text: 'Anemia megaloblástica con VCM normal.', isCorrect: false, rationale: 'La anemia megaloblástica siempre presenta VCM alto (macrocitosis).' },
+                { text: 'Trombocitopenia inducida por fármacos.', isCorrect: false, rationale: 'Los parámetros clave indican anemia (problema de glóbulos rojos), no un problema primario de plaquetas.' }
+            ]
+        }
+    ];
+
+    let currentBHCase = {};
+    let selectedBHOption = null;
+
+    // Función para obtener un color de estado basado en el valor
+    function getBHStatusClass(value, min, max, unit) {
+        let text = value + unit;
+        let className = 'verde';
+        if (value < min) {
+            className = 'rojo';
+            text += ' (BAJO)';
+        } else if (value > max) {
+            className = 'rojo';
+            text += ' (ALTO)';
+        } else if ((value > min && value < (min + 1)) || (value < max && value > (max - 1))) {
+            className = 'amarillo';
+            text += ' (LÍMITE)';
+        }
+        return `<span class="${className} px-2 py-1 rounded-md text-sm">${text}</span>`;
+    }
+
+    // Carga un nuevo caso de BH
+    function loadNewBHCase() {
+        const randomIndex = Math.floor(Math.random() * bhScenarios.length);
+        currentBHCase = bhScenarios[randomIndex];
+
+        const resultsBody = document.getElementById('bhResultsBody');
+        resultsBody.innerHTML = `
+            <tr class="border-t border-gray-600">
+                <td class="p-2">Hemoglobina (Hgb)</td>
+                <td class="p-2">${getBHStatusClass(currentBHCase.hgb, 12, 16, ' g/dL')}</td>
+                <td class="p-2">12 - 16 g/dL</td>
+            </tr>
+            <tr class="border-t border-gray-600">
+                <td class="p-2">Volumen Corpuscular Medio (VCM)</td>
+                <td class="p-2">${getBHStatusClass(currentBHCase.vcm, 80, 100, ' fL')}</td>
+                <td class="p-2">80 - 100 fL</td>
+            </tr>
+            <tr class="border-t border-gray-600">
+                <td class="p-2">Hemoglobina Corpuscular Media (HCM)</td>
+                <td class="p-2">${getBHStatusClass(currentBHCase.hcm, 27, 34, ' pg')}</td>
+                <td class="p-2">27 - 34 pg</td>
+            </tr>
+            <tr class="border-t border-gray-600">
+                <td class="p-2">Ancho de Distribución Eritrocitaria (RDW)</td>
+                <td class="p-2">${currentBHCase.rdw}</td>
+                <td class="p-2">11.5% - 14.5%</td>
+            </tr>
+            <tr class="border-t border-gray-600">
+                <td class="p-2">Reticulocitos (Retic)</td>
+                <td class="p-2">${currentBHCase.retic}</td>
+                <td class="p-2">0.5% - 2.5%</td>
+            </tr>
+        `;
+
+        document.getElementById('bhQuestionText').textContent = currentBHCase.question;
+        const optionsContainer = document.getElementById('bhAnswerOptions');
+        optionsContainer.innerHTML = '';
+        currentBHCase.options.forEach((option, index) => {
+            optionsContainer.innerHTML += `
+                <label class="block cursor-pointer bg-gray-600 hover:bg-gray-500 p-3 rounded-lg transition duration-200">
+                    <input type="radio" name="bhOption" value="${index}" onchange="selectedBHOption = ${index}">
+                    <span class="ml-2">${option.text}</span>
+                </label>
+            `;
+        });
+
+        document.getElementById('bhFeedback').classList.add('hidden');
+        selectedBHOption = null;
+    }
+
+    // Función para verificar la respuesta de BH
+    function checkBHAnswer() {
+        const feedbackDiv = document.getElementById('bhFeedback');
+        const feedbackText = document.getElementById('bhFeedbackText');
+
+        if (selectedBHOption === null) {
+            alert('Por favor, selecciona una opción antes de verificar.');
+            return;
+        }
+
+        const selectedOption = currentBHCase.options[selectedBHOption];
+        feedbackDiv.classList.remove('hidden');
+
+        if (selectedOption.isCorrect) {
+            feedbackDiv.classList.remove('bg-red-900', 'bg-red-100');
+            feedbackDiv.classList.add('bg-green-900', 'text-white');
+            feedbackText.innerHTML = `**¡Correcto!** ${selectedOption.rationale}`;
+        } else {
+            feedbackDiv.classList.remove('bg-green-900', 'bg-green-100');
+            feedbackDiv.classList.add('bg-red-900', 'text-white');
+            feedbackText.innerHTML = `**Incorrecto.** ${selectedOption.rationale}`;
+        }
+    }
+
+
+    // ------------------------------------------------------------------
+    // LÓGICA DEL SIMULADOR DE CASOS CLÍNICOS (PROYECTO ATHENA-DX)
+    // ------------------------------------------------------------------
+    
+    // 1. DEFINICIÓN DE LOS 5 CASOS (MENSAJES)
+    const casos = {
+        '1': {
+            titulo: 'El Descontrol Crónico (IRC por Diabetes)',
+            pistas: 'El patrón sugiere **enfermedad de larga evolución**. El Glucosa alta es la **causa raíz** del daño renal. La función más crítica que el riñón deja de hacer es controlar el equilibrio **ácido-base**.',
+            datos: [
+                { analito: 'Glucosa (mg/dL)', resultado: '415', rango: '70 - 100', impacto: 'Metabólica (U4)', alerta: 'rojo' },
+                { analito: 'Creatinina (mg/dL)', resultado: '4.5', rango: '0.6 - 1.3', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'Urea (mg/dL)', resultado: '120', rango: '15 - 45', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'GGT (U/L)', resultado: '250', rango: '5 - 50', impacto: 'Hepática (U6)', alerta: 'rojo' },
+                { analito: 'Bicarbonato (mEq/L)', resultado: '15', rango: '22 - 29', impacto: 'Ácido-Base (U7)', alerta: 'rojo' }
+            ],
+            preguntas: {
+                A: 'La Glucosa críticamente alta por años es la causa más común de falla renal crónica. Describan la patogénesis: ¿Cómo la **hiperglicemia** destruye progresivamente las nefronas y lleva a la retención de Creatinina? (Nefropatía Diabética)',
+                B: 'Si el riñón falla (Creatinina alta), ¿por qué el valor de **Bicarbonato es tan bajo**? ¿Cómo afecta este desequilibrio la función del resto de los órganos?',
+                C: 'La GGT se eleva en colestasis o por inducción. ¿Qué factor etiológico común puede explicar la GGT muy alta en un paciente con diabetes y falla renal? (Pista: Piense en el estilo de vida o sustancias)',
+                D: 'Si el paciente tiene insuficiencia renal avanzada, ¿qué ajuste de dosis debe considerar el médico para un fármaco que se elimina por vía renal? ¿Cómo se relaciona esto con la seguridad del paciente?'
+            }
+        },
+        '2': {
+            titulo: 'El Colapso Agudo (Shock y Perfusión)',
+            pistas: 'Cuando el **Lactato y el pH están críticos**, significa que el cuerpo está en **shock** (falta de oxígeno). Piensen en un paro circulatorio que daña simultáneamente hígado, riñón y el metabolismo energético.',
+            datos: [
+                { analito: 'pH (Gases Arteriales)', resultado: '7.10', rango: '7.35 - 7.45', impacto: 'Ácido-Base (U7)', alerta: 'rojo' },
+                { analito: 'Lactato (mmol/L)', resultado: '9.0', rango: '0.5 - 2.2', impacto: 'Metabólica (U4)', alerta: 'rojo' },
+                { analito: 'Creatinina (mg/dL)', resultado: '2.8', rango: '0.6 - 1.3', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'ALT (TGP) (U/L)', resultado: '150', rango: '10 - 40', impacto: 'Hepática (U6)', alerta: 'rojo' },
+                { analito: 'Glucosa (mg/dL)', resultado: '65', rango: '70 - 100', impacto: 'Metabólica (U4)', alerta: 'amarillo' }
+            ],
+            preguntas: {
+                A: 'El Lactato alto indica **hipoperfusión/shock**. Expliquen cómo la falta de oxígeno a nivel celular genera ácido láctico (repaso de Bioquímica) y Acidosis.',
+                B: 'En este escenario agudo (shock), ¿por qué tanto el hígado (ALT alta) como el riñón (Creatinina alta) presentan marcadores elevados? Describan el mecanismo de **IRA y Hepatitis Isquémica** (falta de flujo sanguíneo).',
+                C: 'Si la Glucosa es baja, pero el paciente está en Acidosis, ¿cuál es el diagnóstico metabólico más probable que explica esta combinación?',
+                D: 'En un paciente con shock, ¿qué precauciones toma el laboratorista al obtener la muestra de sangre para evitar errores preanalíticos (p. ej., venopunción prolongada que altere el Lactato)?'
+            }
+        },
+        '3': {
+            titulo: 'El Enfoque Hepático (Fallo Sintético)',
+            pistas: 'El patrón de **INR y Albumina** es la clave: la *fábrica de proteínas* del hígado está cerrada (Fallo Sintético). Piensen qué le pasa al metabolismo de emergencia (glucosa) y qué le pasa a la función renal cuando el hígado falla (Síndrome Hepatorrenal).',
+            datos: [
+                { analito: 'Bilirrubina Total (mg/dL)', resultado: '12.0', rango: '0.3 - 1.2', impacto: 'Hepática (U6)', alerta: 'rojo' },
+                { analito: 'INR', resultado: '2.5', rango: '0.8 - 1.2', impacto: 'Hepática (U6)', alerta: 'rojo' },
+                { analito: 'Creatinina (mg/dL)', resultado: '2.0', rango: '0.6 - 1.3', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'Glucosa (mg/dL)', resultado: '65', rango: '70 - 100', impacto: 'Metabólica (U4)', alerta: 'amarillo' },
+                { analito: 'Albumina (g/dL)', resultado: '2.8', rango: '3.5 - 5.0', impacto: 'Hepática (U6)', alerta: 'rojo' }
+            ],
+            preguntas: {
+                A: 'El INR prolongado y la Albumina baja (U6) son indicadores de **falla sintética**. Expliquen cómo esta falla hepática conduce a la Hipoglucemia (Glucosa baja, U4).',
+                B: 'La falla hepática puede causar **Síndrome Hepatorrenal**. Describan la conexión fisiopatológica entre el hígado enfermo y la Injuria Renal (Creatinina alta).',
+                C: 'El riesgo de sangrado es alto (INR > 2.5). ¿Qué clase de Hemoderivado (U3) es urgente solicitar y cuál es su objetivo clínico al transfundir?',
+                D: 'La Bilirrubina alta puede interferir con ciertas pruebas colorimétricas en el laboratorio. Describan un potencial **error analítico** causado por la ictericia (interferencia) y cómo se resuelve.'
+            }
+        },
+        '4': {
+            titulo: 'El Enfoque Renal (Uremia y Electrolitos)',
+            pistas: 'La **Creatinina y el Potasio** indican que el riñón está **completamente fallido**. La emergencia es el Potasio. El patrón de Fósforo alto y Calcio bajo es la **firma** del fallo renal crónico sobre el metabolismo óseo.',
+            datos: [
+                { analito: 'Creatinina (mg/dL)', resultado: '8.0', rango: '0.6 - 1.3', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'Potasio (mEq/L)', resultado: '6.5', rango: '3.5 - 5.1', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'Fósforo (mg/dL)', resultado: '8.5', rango: '2.5 - 4.5', impacto: 'Metabólica (U4)', alerta: 'rojo' },
+                { analito: 'Calcio Corregido (mg/dL)', resultado: '7.8', rango: '8.5 - 10.2', impacto: 'Metabólica (U4)', alerta: 'rojo' },
+                { analito: 'AST (TGO) (U/L)', resultado: '55', rango: '10 - 40', impacto: 'Hepática (U6)', alerta: 'amarillo' }
+            ],
+            preguntas: {
+                A: 'El Potasio (6.5 mEq/L) es potencialmente letal. Expliquen por qué la falla renal causa la retención de Potasio y describan el riesgo clínico inmediato.',
+                B: 'Describan la conexión entre Fósforo Alto y Calcio Bajo (U4) en la IRC (U5). ¿Cómo se relaciona este desequilibrio con la **Vitamina D** y el metabolismo óseo?',
+                C: 'La AST está elevada. Esto puede ser por Uremia o por el fallo renal en sí. ¿Qué **error preanalítico** puede causar una falsa elevación del Potasio que el Biomédico debe descartar?',
+                D: 'Si el paciente requiere diálisis por la Creatinina crítica, ¿qué tipo de **heparina** se usa típicamente en este proceso y por qué es importante el monitoreo de la coagulación?'
+            }
+        },
+        '5': {
+            titulo: 'El Síndrome Metabólico Desencadenado (NASH)',
+            pistas: 'Este caso es sobre la **progresión temprana** del Síndrome Metabólico. El **Triglicéridos/Glucosa** son la causa. El daño hepático (TGP) y el daño renal (Microalbuminuria) son consecuencias que se manifiestan *antes* de que la Creatinina se dispare.',
+            datos: [
+                { analito: 'Triglicéridos (mg/dL)', resultado: '850', rango: '<150', impacto: 'Metabólica (U4)', alerta: 'rojo' },
+                { analito: 'Glucosa Post-Carga (mg/dL)', resultado: '210', rango: '<140', impacto: 'Metabólica (U4)', alerta: 'rojo' },
+                { analito: 'Microalbuminuria (mg/24h)', resultado: '350', rango: '<30', impacto: 'Renal (U5)', alerta: 'rojo' },
+                { analito: 'Creatinina (mg/dL)', resultado: '1.2', rango: '0.6 - 1.3', impacto: 'Renal (U5)', alerta: 'amarillo' },
+                { analito: 'ALT (TGP) (U/L)', resultado: '110', rango: '10 - 40', impacto: 'Hepática (U6)', alerta: 'rojo' }
+            ],
+            preguntas: {
+                A: 'La sobrecarga metabólica (Triglicéridos y Glucosa) lleva a daño hepático. Describan la patogénesis de la **Esteatohepatitis No Alcohólica (NASH)**, que explica la TGP alta.',
+                B: 'La Microalbuminuria es alta, pero la Creatinina es normal/límite. ¿Qué indica este patrón para el **pronóstico renal** del paciente? (Pista: Es la **alerta temprana**).',
+                C: 'Los Triglicéridos $>800\text{ mg/dL}$ pueden causar **lipemia**. Describan un **error analítico** que la lipemia puede causar y cómo el laboratorio lo resuelve (p. ej., ultracentrifugación).',
+                D: 'Un resultado de Glucosa Post-Carga de $210\text{ mg/dL}$ es diagnóstico. ¿Qué prueba adicional de hemoglobina (U2) se debe solicitar para evaluar el control metabólico crónico del paciente?'
+            }
+        }
+    };
+
+    /**
+     * Función que se ejecuta al seleccionar una misión y carga los datos.
+     */
+    function cargarMision() {
+        const selectedCase = document.getElementById('equipoSelect').value;
+        const misionContainer = document.getElementById('misionContainer');
+        const resultadosBody = document.getElementById('resultadosBody');
+        
+        // Limpiar y ocultar si no se selecciona caso
+        if (!selectedCase) {
+            misionContainer.classList.add('hidden');
+            return;
+        }
+
+        const caso = casos[selectedCase];
+        document.getElementById('casoTitulo').textContent = `Señal Recibida: CASO-${selectedCase}: ${caso.titulo}`;
+        resultadosBody.innerHTML = '';
+
+        // 1. Cargar datos en la tabla
+        caso.datos.forEach(item => {
+            const row = resultadosBody.insertRow();
+            // Determinamos la clase CSS basada en la alerta
+            const colorClass = item.alerta; 
+            row.innerHTML = `
+                <td class="p-2 border border-gray-700">${item.analito}</td>
+                <td class="p-2 border border-gray-700 ${colorClass}">${item.resultado}</td>
+                <td class="p-2 border border-gray-700">${item.rango}</td>
+                <td class="p-2 border border-gray-700">${item.impacto}</td>
+                <td class="p-2 border border-gray-700 ${colorClass}">${item.alerta.toUpperCase()}</td>
+            `;
+        });
+
+        // 2. Cargar pistas
+        document.getElementById('pistaTexto').innerHTML = `**PISTA:** ${caso.pistas}`;
+
+
+        // 3. Cargar preguntas dirigidas
+        document.getElementById('preguntaA').textContent = caso.preguntas.A;
+        document.getElementById('preguntaB').textContent = caso.preguntas.B;
+        document.getElementById('preguntaC').textContent = caso.preguntas.C;
+        document.getElementById('preguntaD').textContent = caso.preguntas.D;
+        
+        // Limpiar campos de respuesta
+        document.querySelectorAll('textarea').forEach(textarea => textarea.value = '');
+        document.querySelectorAll('#diagnosticoFinal, #marcadorFinal').forEach(select => select.selectedIndex = 0);
+
+        // Mostrar la interfaz de la misión
+        misionContainer.classList.remove('hidden');
+    }
+
+    /**
+     * Simulación de envío de la misión
+     */
+    function enviarMision() {
+        const diagnostico = document.getElementById('diagnosticoFinal').value;
+        const marcador = document.getElementById('marcadorFinal').value;
+        const equipo = document.getElementById('equipoSelect').value;
+        const respuestas = {
+            A: document.getElementById('respuestaA').value,
+            B: document.getElementById('respuestaB').value,
+            C: document.getElementById('respuestaC').value,
+            D: document.getElementById('respuestaD').value
+        };
+
+        if (!diagnostico || !marcador || !respuestas.A || !respuestas.B || !respuestas.C || !respuestas.D) {
+            alert('¡ERROR EN LA TRANSMISIÓN! Debe completar todos los campos de texto y seleccionar una opción en el Diagnóstico y el Marcador Crítico.');
+            return;
+        }
+
+        alert(`
+            *** MISIÓN COMPLETADA ***
+            
+            Señal CASO-${equipo} Decodificada con éxito.
+            
+            Diagnóstico Funcional Transmitido: ${diagnostico}
+            Marcador Crítico para Monitoreo: ${marcador}
+
+            ¡Excelente trabajo de integración! Las respuestas detalladas serán validadas en la sesión práctica.
+        `);
+        
+        // Aquí se puede añadir la lógica para enviar los datos para su evaluación
+    }
+</script>
+
+</body>
+</html>
